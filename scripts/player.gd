@@ -13,6 +13,7 @@ const ONE_WAY_PLATFORM_LAYER = 2
 
 var wall_jump_timer := 0.0
 var can_double_jump := false
+var drop_timer := 0.0	
 
 func _physics_process(delta: float) -> void:
 	var on_wall = is_on_wall_only()
@@ -21,17 +22,23 @@ func _physics_process(delta: float) -> void:
 	if wall_jump_timer > 0:
 		wall_jump_timer -= delta
 
+# Drop through one-way platform
+	if Input.is_action_just_pressed("down"):
+		drop_timer = 0.4
+		set_collision_mask_value(ONE_WAY_PLATFORM_LAYER, false)
+		position.y += 10
+		velocity.y = maxf(velocity.y, 120.0)
+
+	# Count down drop timer
+	if drop_timer > 0:
+		drop_timer -= delta
+		set_collision_mask_value(ONE_WAY_PLATFORM_LAYER, false)
+	else:
+		set_collision_mask_value(ONE_WAY_PLATFORM_LAYER, true)
+
 	# Reset double jump when landing or grabbing wall
 	if is_on_floor() or on_wall:
 		can_double_jump = true
-
-	# Drop through one-way platform
-	if Input.is_action_just_pressed("ui_down") and is_on_floor():
-		position.y += 1
-		set_collision_mask_value(ONE_WAY_PLATFORM_LAYER, false)
-	# Re-enable collision after dropping
-	if not is_on_floor():
-		set_collision_mask_value(ONE_WAY_PLATFORM_LAYER, true)
 
 	# Add horizontal animations
 	if velocity.x > 1 or velocity.x < -1:
